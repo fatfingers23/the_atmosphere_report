@@ -5,7 +5,14 @@
   "license": "MIT",
   "author": "",
   "type": "module",
-  "main": "index.js",
+  "main": "./src/lexicons/index.ts",
+  "types": "./src/lexicons/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/lexicons/index.ts",
+      "default": "./src/lexicons/index.ts"
+    }
+  },
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
   },

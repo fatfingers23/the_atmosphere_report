@@ -18,6 +18,7 @@ pub async fn serve(
 ) -> anyhow::Result<()> {
     let app: Router = Router::new()
         .route("/.well-known/did.json", get(well_known::did_document))
+        .merge(xrpc::dad_pds_feed::routes())
         // .merge(xrpc::app_bsky_actor::routes())
         // .merge(xrpc::app_bsky_feed::routes())
         // .fallback(fallback::log_request)

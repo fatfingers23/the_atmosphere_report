@@ -68,6 +68,18 @@ export async function resumeSession(
 	return { session, agent, rpc };
 }
 
+export async function getAppViewRpc(
+	did: Did
+): Promise<{ rpc: Client; agent: OAuthUserAgent }> {
+	const session = await getSession(did, { allowStale: true });
+	const agent = new OAuthUserAgent(session);
+	const rpc = new Client({
+		handler: agent,
+		proxy: `${import.meta.env.VITE_APP_VIEW_DID}#bsky_appview` as `did:web:${string}#${string}`
+	});
+	return { rpc, agent };
+}
+
 export async function signOut(did: Did): Promise<void> {
 	try {
 		const session = await getSession(did, { allowStale: true });

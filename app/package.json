@@ -37,6 +37,7 @@
 		"@atcute/client": "^5.0.0",
 		"@atcute/identity-resolver": "^2.0.0",
 		"@atcute/lexicons": "^2.0.0",
-		"@atcute/oauth-browser-client": "^4.0.0"
+		"@atcute/oauth-browser-client": "^4.0.0",
+		"pds-dad-lexicons": "file:../pds-dad-lexicons"
 	}
 }

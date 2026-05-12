@@ -1,5 +1,7 @@
 // See https://svelte.dev/docs/kit/types#app.d.ts
 // for information about these interfaces
+import type {} from 'pds-dad-lexicons';
+
 declare global {
 	namespace App {
 		// interface Error {}
@@ -13,6 +15,7 @@ declare global {
 		readonly VITE_OAUTH_CLIENT_ID: string;
 		readonly VITE_OAUTH_REDIRECT_URI: string;
 		readonly VITE_OAUTH_SCOPE: string;
+		readonly VITE_APP_VIEW_DID: string;
 	}
 
 	interface ImportMeta {

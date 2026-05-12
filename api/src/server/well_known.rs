@@ -51,8 +51,8 @@ pub async fn did_document() -> Json<DidDocument> {
             ),
         }],
         service: vec![Service {
-            id: "#bsky_appview".to_string(),
-            type_: "BskyAppView".to_string(),
+            id: "#newspaper".to_string(),
+            type_: "NewspaperAppView".to_string(),
             service_endpoint: endpoint,
         }],
         id: did_id,

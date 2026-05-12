@@ -37,7 +37,6 @@ export type FeedEntry =
     };
 
 export async function loadBlueskyFeed(did: Did): Promise<FeedEntry[]> {
-  // const { rpc } = await getAppViewRpc(did);
   const session = await getSession(did, { allowStale: true });
   const agent = new OAuthUserAgent(session);
   const rpc = new Client({

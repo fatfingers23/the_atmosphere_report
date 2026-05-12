@@ -9,12 +9,13 @@ use crate::{
 use axum::{Json, Router, extract::State};
 use jacquard::{prelude::IdentityResolver, types::did::Did};
 use jacquard_api::{
-    app_bsky::graph::follow::Follow, com_atproto::repo::list_records::ListRecords,
+    app_bsky::{feed::SkeletonFeedPost, graph::follow::Follow},
+    com_atproto::repo::list_records::ListRecords,
 };
 use jacquard_axum::{ExtractXrpc, IntoRouter, service_auth::ExtractOptionalServiceAuth};
 use jacquard_common::{
-    IntoStatic,
-    types::{ident::AtIdentifier, nsid::Nsid, value::from_data},
+    CowStr, IntoStatic,
+    types::{aturi::AtUri, ident::AtIdentifier, nsid::Nsid, value::from_data},
     xrpc::XrpcExt,
 };
 use jacquard_identity::JacquardResolver;
@@ -29,7 +30,7 @@ pub fn routes() -> Router<AppState> {
 async fn get_news_paper_skeleton(
     State(state): State<AppState>,
     ExtractOptionalServiceAuth(auth): ExtractOptionalServiceAuth,
-    ExtractXrpc(_req): ExtractXrpc<GetNewsPaperSkeletonRequest>,
+    ExtractXrpc(req): ExtractXrpc<GetNewsPaperSkeletonRequest>,
 ) -> Result<Json<GetNewsPaperSkeletonOutput<'static>>, XrpcErrorResponse> {
     let auth = auth.ok_or_else(XrpcErrorResponse::auth_missing)?;
     let did = auth.did();
@@ -63,9 +64,36 @@ async fn get_news_paper_skeleton(
         });
     }
 
+    let cursor = req.cursor.as_deref().and_then(|s| s.parse::<i64>().ok());
+    let limit = req.limit.unwrap_or(50).clamp(1, 100);
+
+    let rows = db::list_feed_for_user(&state.db, did_str, cursor, limit)
+        .await
+        .map_err(|err| {
+            log::error!("list_feed_for_user failed for {did_str}: {err}");
+            XrpcErrorResponse::internal_server_error()
+        })?;
+
+    let next_cursor = if (rows.len() as i64) == limit {
+        rows.last()
+            .map(|r| CowStr::from(r.rowid.to_string()))
+    } else {
+        None
+    };
+
+    let feed = rows
+        .into_iter()
+        .map(|r| SkeletonFeedPost {
+            post: AtUri::new_owned(r.at_uri).expect("feed table contains valid at-uris"),
+            feed_context: None,
+            reason: None,
+            extra_data: Default::default(),
+        })
+        .collect();
+
     Ok(Json(GetNewsPaperSkeletonOutput {
-        cursor: None,
-        feed: vec![],
+        cursor: next_cursor,
+        feed,
         req_id: None,
     }))
 }

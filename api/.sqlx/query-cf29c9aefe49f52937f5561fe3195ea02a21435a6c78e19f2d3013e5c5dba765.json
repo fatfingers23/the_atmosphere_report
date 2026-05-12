@@ -1,0 +1,26 @@
+{
+  "db_name": "SQLite",
+  "query": "\n        SELECT f.rowid AS \"rowid!: i64\", f.at_uri AS \"at_uri!: String\"\n        FROM feed f\n        JOIN relationships r ON r.follows = f.did\n        WHERE r.user = ? AND f.rowid < ?\n        ORDER BY f.rowid DESC\n        LIMIT ?\n        ",
+  "describe": {
+    "columns": [
+      {
+        "name": "rowid!: i64",
+        "ordinal": 0,
+        "type_info": "Integer"
+      },
+      {
+        "name": "at_uri!: String",
+        "ordinal": 1,
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Right": 3
+    },
+    "nullable": [
+      true,
+      false
+    ]
+  },
+  "hash": "cf29c9aefe49f52937f5561fe3195ea02a21435a6c78e19f2d3013e5c5dba765"
+}

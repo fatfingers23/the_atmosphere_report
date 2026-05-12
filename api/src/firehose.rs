@@ -151,20 +151,39 @@ impl Subscriber {
 
 async fn handle_commit(pool: &SqlitePool, commit: &Commit<'_>) {
     let did = commit.repo.as_str();
-    for op in &commit.ops {
-        if !matches!(op.action, RepoOpAction::Create) {
-            continue;
+
+    let candidates: Vec<String> = commit
+        .ops
+        .iter()
+        .filter(|op| matches!(op.action, RepoOpAction::Create))
+        .filter_map(|op| {
+            let (collection, rkey) = op.path.split_once('/')?;
+            if collection.is_empty() || rkey.is_empty() {
+                return None;
+            }
+            if !TRACKED_NSIDS.iter().any(|n| *n == collection) {
+                return None;
+            }
+            Some(format!("at://{did}/{}", op.path))
+        })
+        .collect();
+
+    if candidates.is_empty() {
+        return;
+    }
+
+    let any = match db::is_followed_by_any(pool, did).await {
+        Ok(v) => v,
+        Err(e) => {
+            warn!("firehose: is_followed_by_any failed did={did} err={e}");
+            return;
         }
-        let Some((collection, rkey)) = op.path.split_once('/') else {
-            continue;
-        };
-        if collection.is_empty() || rkey.is_empty() {
-            continue;
-        }
-        if !TRACKED_NSIDS.iter().any(|n| *n == collection) {
-            continue;
-        }
-        let at_uri = format!("at://{did}/{}", op.path);
+    };
+    if !any {
+        return;
+    }
+
+    for at_uri in candidates {
         if let Err(e) = db::insert_feed_entry(pool, &at_uri, did).await {
             warn!("firehose: insert_feed_entry failed at_uri={at_uri} err={e}");
         }

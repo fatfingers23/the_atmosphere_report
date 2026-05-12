@@ -97,6 +97,46 @@ pub async fn insert_relationship(
     Ok(())
 }
 
+pub async fn is_followed_by_any(pool: &SqlitePool, did: &str) -> sqlx::Result<bool> {
+    let row = sqlx::query!(
+        r#"SELECT EXISTS(SELECT 1 FROM relationships WHERE follows = ?) AS "exists!: i64""#,
+        did
+    )
+    .fetch_one(pool)
+    .await?;
+    Ok(row.exists != 0)
+}
+
+pub struct FeedRow {
+    pub rowid: i64,
+    pub at_uri: String,
+}
+
+pub async fn list_feed_for_user(
+    pool: &SqlitePool,
+    user: &str,
+    cursor: Option<i64>,
+    limit: i64,
+) -> sqlx::Result<Vec<FeedRow>> {
+    let cursor = cursor.unwrap_or(i64::MAX);
+    sqlx::query_as!(
+        FeedRow,
+        r#"
+        SELECT f.rowid AS "rowid!: i64", f.at_uri AS "at_uri!: String"
+        FROM feed f
+        JOIN relationships r ON r.follows = f.did
+        WHERE r.user = ? AND f.rowid < ?
+        ORDER BY f.rowid DESC
+        LIMIT ?
+        "#,
+        user,
+        cursor,
+        limit,
+    )
+    .fetch_all(pool)
+    .await
+}
+
 pub async fn get_firehose_cursor(pool: &SqlitePool, host: &str) -> sqlx::Result<Option<i64>> {
     let row = sqlx::query!(
         r#"SELECT seq AS "seq!: i64" FROM firehose_cursors WHERE host = ?"#,

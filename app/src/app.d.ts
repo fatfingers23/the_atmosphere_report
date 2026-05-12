@@ -1,6 +1,9 @@
 // See https://svelte.dev/docs/kit/types#app.d.ts
 // for information about these interfaces
 import type {} from 'pds-dad-lexicons';
+import type {} from '@atcute/atproto';
+import type {} from '@atcute/bluesky';
+import type {} from '@atcute/microcosm';
 
 declare global {
 	namespace App {

@@ -8,6 +8,12 @@ importers:
 
   .:
     dependencies:
+      '@atcute/atproto':
+        specifier: ^4.0.0
+        version: 4.0.0(@atcute/lexicons@2.0.0)
+      '@atcute/bluesky':
+        specifier: ^4.0.0
+        version: 4.0.0(@atcute/lexicons@2.0.0)
       '@atcute/client':
         specifier: ^5.0.0
         version: 5.0.0(@atcute/lexicons@2.0.0)(typescript@6.0.3)
@@ -17,6 +23,9 @@ importers:
       '@atcute/lexicons':
         specifier: ^2.0.0
         version: 2.0.0
+      '@atcute/microcosm':
+        specifier: ^2.0.0
+        version: 2.0.0(@atcute/lexicons@2.0.0)
       '@atcute/oauth-browser-client':
         specifier: ^4.0.0
         version: 4.0.0(@atcute/identity-resolver@2.0.0(@atcute/identity@2.0.0(@atcute/lexicons@2.0.0)(typescript@6.0.3))(@atcute/lexicons@2.0.0)(typescript@6.0.3))(@atcute/lexicons@2.0.0)(typescript@6.0.3)
@@ -84,6 +93,16 @@ importers:
 
 packages:
 
+  '@atcute/atproto@4.0.0':
+    resolution: {integrity: sha512-Rd21kW0tl/QEXhyPkJXRpUV8HYs7sMOmmXRu2z1sKMZbm1tqvHz1L3CQeTFcC/Xf/5cg7S6ITGIKRP0++zu0aw==}
+    peerDependencies:
+      '@atcute/lexicons': ^2.0.0
+
+  '@atcute/bluesky@4.0.0':
+    resolution: {integrity: sha512-ShhwOiRILeJdZO7/+S2jFg1lmRvHwobRxHKGoza2ErkxBgtG6NVJ3eBtGUfuyhsmT2dii3ggpPkDhExz6zHdCw==}
+    peerDependencies:
+      '@atcute/lexicons': ^2.0.0
+
   '@atcute/car@6.0.0':
     resolution: {integrity: sha512-v3lhHfqxBi/wxq3q4N9f3/9ed44xqwKI0VAlgPge9NKjJ2xuJcEvj12v4m+P2FB758cioCsghKy58tz2s20eAA==}
     peerDependencies:
@@ -136,6 +155,11 @@ packages:
 
   '@atcute/lexicons@2.0.0':
     resolution: {integrity: sha512-fIlwP+TPEAGoF5aU5s+f8N5sOjOu8Mww/sQL1B57Dp2hj3G/EWG9XwOHPokzycBCgXx+UxIIrzZCGy8whsVDZw==}
+
+  '@atcute/microcosm@2.0.0':
+    resolution: {integrity: sha512-G5m9ctgVOsa3QSKYLbDMjufBSsGB8Wloht28xj9cmEL/R6w4LWglu5scqSFa6h9NojnwN37h62b7wWzTd10icQ==}
+    peerDependencies:
+      '@atcute/lexicons': ^2.0.0
 
   '@atcute/mst@1.0.1':
     resolution: {integrity: sha512-F3PfHt/6RedpSCwPFVOK8YQ+9lohAqeqUfqWrXLEZUmSVjXPlhSY6re+fmAnNuYX1g124QprIea9G2K3IfymyQ==}
@@ -1272,6 +1296,15 @@ packages:
 
 snapshots:
 
+  '@atcute/atproto@4.0.0(@atcute/lexicons@2.0.0)':
+    dependencies:
+      '@atcute/lexicons': 2.0.0
+
+  '@atcute/bluesky@4.0.0(@atcute/lexicons@2.0.0)':
+    dependencies:
+      '@atcute/atproto': 4.0.0(@atcute/lexicons@2.0.0)
+      '@atcute/lexicons': 2.0.0
+
   '@atcute/car@6.0.0(@atcute/cbor@2.3.3(@atcute/cid@2.4.1))(@atcute/cid@2.4.1)':
     dependencies:
       '@atcute/cbor': 2.3.3(@atcute/cid@2.4.1)
@@ -1367,6 +1400,10 @@ snapshots:
       '@atcute/util-text': 1.3.1
       '@standard-schema/spec': 1.1.0
       esm-env: 1.2.2
+
+  '@atcute/microcosm@2.0.0(@atcute/lexicons@2.0.0)':
+    dependencies:
+      '@atcute/lexicons': 2.0.0
 
   '@atcute/mst@1.0.1(@atcute/cbor@2.3.3(@atcute/cid@2.4.1))(@atcute/cid@2.4.1)':
     dependencies:

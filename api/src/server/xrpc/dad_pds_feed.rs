@@ -56,10 +56,7 @@ async fn get_news_paper_skeleton(
         let did_owned: Did<'static> = did.clone();
         tokio::spawn(async move {
             if let Err(e) = backfill_follows(&resolver, &pool, &did_owned).await {
-                log::warn!(
-                    "backfill_follows failed for {}: {e}",
-                    did_owned.as_str()
-                );
+                log::warn!("backfill_follows failed for {}: {e}", did_owned.as_str());
             }
         });
     }
@@ -75,8 +72,7 @@ async fn get_news_paper_skeleton(
         })?;
 
     let next_cursor = if (rows.len() as i64) == limit {
-        rows.last()
-            .map(|r| CowStr::from(r.rowid.to_string()))
+        rows.last().map(|r| CowStr::from(r.rowid.to_string()))
     } else {
         None
     };
@@ -90,12 +86,13 @@ async fn get_news_paper_skeleton(
             extra_data: Default::default(),
         })
         .collect();
-
-    Ok(Json(GetNewsPaperSkeletonOutput {
+    let idk = GetNewsPaperSkeletonOutput {
         cursor: next_cursor,
         feed,
         req_id: None,
-    }))
+    };
+    log::info!("{idk:?}");
+    Ok(Json(idk))
 }
 
 async fn backfill_follows(

@@ -11,17 +11,11 @@ env_logger = "0.11.10"
 fjall = "3.1.4"
 futures = "0.3"
 jacquard = "0.11.0"
-# jacquard = { path = "../jacquard/crates/jacquard" }
 jacquard-api = { version = "0.11.1", features = ["default", "app_bsky", "streaming"] }
-# jacquard-api = { path = "../jacquard/crates/jacquard-api", features = ["default", "app_bsky", "streaming"] }
 jacquard-axum = "0.11.0"
-# jacquard-axum = { path = "../jacquard/crates/jacquard-axum" }
 jacquard-common = { version = "0.11.0", features = ["websocket", "streaming", "reqwest-client"] }
-# jacquard-common = { path = "../jacquard/crates/jacquard-common", features = ["websocket", "streaming", "reqwest-client"] }
 jacquard-derive = "0.11.0"
-# jacquard-derive = { path = "../jacquard/crates/jacquard-derive" }
 jacquard-identity = { version = "0.11.0", features = ["cache", "dns"] }
-# jacquard-identity = { path = "../jacquard/crates/jacquard-identity", features = ["cache", "dns"] }
 log = "0.4.29"
 postcard = { version = "1", features = ["alloc"] }
 reqwest = { version = "0.12.23", features = ["stream", "json"] }

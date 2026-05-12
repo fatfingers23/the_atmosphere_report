@@ -1,0 +1,6 @@
+- Bring in the svelte project
+- Set it up
+- try the getFeedSkelton
+- Make sure claude is setup with tailwindcss and daisyuui's mcp
+- Make a cache wrapper for fjall
+- Bring in sqlx

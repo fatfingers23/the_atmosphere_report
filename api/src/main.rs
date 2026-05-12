@@ -16,6 +16,7 @@ use tokio_util::sync::CancellationToken;
 
 use crate::state::AppState;
 
+mod lexicon_types;
 mod server;
 mod state;
 mod storage;
@@ -62,7 +63,9 @@ async fn run() -> anyhow::Result<()> {
 
     let data_dir = env::var("DATA_DIRECTORY").unwrap_or_else(|_| "./data".to_string());
     let cache = storage::cache::open(Path::new(&format!("{data_dir}/cache")))?;
-    let db = storage::db::open(Path::new(&format!("{data_dir}/db.sqlite"))).await?;
+    let database_url = std::env::var("DATABASE_URL")
+        .unwrap_or_else(|_| "sqlite://./data/db.sqlite?mode=rwc".to_string());
+    let db = storage::db::open(&database_url).await?;
 
     let constellation_host = env::var("CONSTELLATION_HOST")
         .unwrap_or_else(|_| "https://constellation.microcosm.blue".to_string());

@@ -117,6 +117,8 @@ impl Factory for CacheFilterFactory {
 #[cfg(test)]
 mod tests {
 
+    use jacquard_api::sh_tangled;
+
     use super::*;
     use std::{thread::sleep, time::Duration};
 

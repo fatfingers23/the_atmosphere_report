@@ -1,5 +1,5 @@
 pub mod well_known;
-// pub mod xrpc;
+pub mod xrpc;
 
 use std::net::SocketAddr;
 

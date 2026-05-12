@@ -52,6 +52,21 @@ pub async fn get_logged_in_user(
     .await
 }
 
+pub async fn insert_logged_in_user(
+    pool: &SqlitePool,
+    did: &str,
+    rev: &str,
+) -> sqlx::Result<()> {
+    sqlx::query!(
+        "INSERT INTO logged_in_users (did, rev) VALUES (?, ?)",
+        did,
+        rev,
+    )
+    .execute(pool)
+    .await?;
+    Ok(())
+}
+
 // #[cfg(test)]
 // mod tests {
 //     use super::*;

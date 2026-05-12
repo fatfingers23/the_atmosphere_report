@@ -7,6 +7,7 @@ use crate::{
     },
     server::xrpc::XrpcErrorResponse,
     state::AppState,
+    storage::db,
 };
 
 async fn get_news_paper_skeleton(
@@ -17,5 +18,22 @@ async fn get_news_paper_skeleton(
     let auth = auth.ok_or_else(XrpcErrorResponse::auth_missing)?;
     let did = auth.did();
     log::info!("{did:?}");
+
+    let did_str = did.as_str();
+    let existing = db::get_logged_in_user(&state.db, did_str)
+        .await
+        .map_err(|err| {
+            log::error!("failed to look up logged_in_user {did_str}: {err}");
+            XrpcErrorResponse::internal_server_error()
+        })?;
+    if existing.is_none() {
+        db::insert_logged_in_user(&state.db, did_str, "")
+            .await
+            .map_err(|err| {
+                log::error!("failed to insert logged_in_user {did_str}: {err}");
+                XrpcErrorResponse::internal_server_error()
+            })?;
+    }
+
     Err(XrpcErrorResponse::internal_server_error())
 }

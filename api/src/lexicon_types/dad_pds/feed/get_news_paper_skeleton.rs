@@ -4,7 +4,8 @@
 //
 // This file was automatically generated from Lexicon schemas.
 // Any manual changes will be overwritten on the next regeneration.
-use std::collections;
+
+use jacquard_api::app_bsky;
 
 fn _default_limit() -> std::option::Option<i64> {
     Some(50i64)
@@ -147,6 +148,7 @@ where
     }
 }
 
+// #[jacquard_derive::lexicon]
 #[derive(
     serde::Serialize, serde::Deserialize, Debug, Clone, PartialEq, Eq, jacquard_derive::IntoStatic,
 )]
@@ -156,7 +158,7 @@ pub struct GetNewsPaperSkeletonOutput<'a> {
     #[serde(borrow)]
     pub cursor: std::option::Option<jacquard_common::CowStr<'a>>,
     #[serde(borrow)]
-    pub feed: Vec<jacquard_common::types::value::Data<'a>>,
+    pub feed: Vec<app_bsky::feed::SkeletonFeedPost<'a>>,
     ///Unique identifier per request that may be passed back alongside interactions.
     #[serde(skip_serializing_if = "std::option::Option::is_none")]
     #[serde(borrow)]

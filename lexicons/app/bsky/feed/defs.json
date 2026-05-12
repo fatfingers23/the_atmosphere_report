@@ -1,0 +1,39 @@
+{
+  "defs": {
+    "skeletonFeedPost": {
+      "properties": {
+        "feedContext": {
+          "description": "Context that will be passed through to client and may be passed to feed generator back alongside interactions.",
+          "maxLength": 2000,
+          "type": "string"
+        },
+        "post": {
+          "format": "at-uri",
+          "type": "string"
+        },
+        "reason": {
+          "refs": ["#skeletonReasonRepost", "#skeletonReasonPin"],
+          "type": "union"
+        }
+      },
+      "required": ["post"],
+      "type": "object"
+    },
+    "skeletonReasonPin": {
+      "properties": {},
+      "type": "object"
+    },
+    "skeletonReasonRepost": {
+      "properties": {
+        "repost": {
+          "format": "at-uri",
+          "type": "string"
+        }
+      },
+      "required": ["repost"],
+      "type": "object"
+    }
+  },
+  "id": "app.bsky.feed.defs",
+  "lexicon": 1
+}

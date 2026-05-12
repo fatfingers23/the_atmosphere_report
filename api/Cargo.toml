@@ -11,7 +11,7 @@ env_logger = "0.11.10"
 fjall = "3.1.4"
 futures = "0.3"
 jacquard = "0.11.0"
-jacquard-api = { version = "0.11.1", features = ["default", "app_bsky", "streaming"] }
+jacquard-api = { version = "0.11.1", features = ["default", "app_bsky", "streaming", "sh_tangled"] }
 jacquard-axum = "0.11.0"
 jacquard-common = { version = "0.11.0", features = ["websocket", "streaming", "reqwest-client"] }
 jacquard-derive = "0.11.0"
@@ -27,3 +27,6 @@ tokio = { version = "1.52.1", features = ["full"] }
 tokio-util = { version = "0.7", features = ["rt"] }
 tower-http = { version = "0.6.8", features = ["cors"] }
 url = "2"
+
+[dev-dependencies]
+tempfile = "3"

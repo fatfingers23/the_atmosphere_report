@@ -82,6 +82,21 @@ pub async fn insert_feed_entry(
     Ok(())
 }
 
+pub async fn insert_relationship(
+    pool: &SqlitePool,
+    user: &str,
+    follows: &str,
+) -> sqlx::Result<()> {
+    sqlx::query!(
+        "INSERT OR IGNORE INTO relationships (user, follows) VALUES (?, ?)",
+        user,
+        follows,
+    )
+    .execute(pool)
+    .await?;
+    Ok(())
+}
+
 pub async fn get_firehose_cursor(pool: &SqlitePool, host: &str) -> sqlx::Result<Option<i64>> {
     let row = sqlx::query!(
         r#"SELECT seq AS "seq!: i64" FROM firehose_cursors WHERE host = ?"#,

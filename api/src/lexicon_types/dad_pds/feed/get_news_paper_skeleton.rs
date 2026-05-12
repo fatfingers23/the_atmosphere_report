@@ -4,118 +4,31 @@
 //
 // This file was automatically generated from Lexicon schemas.
 // Any manual changes will be overwritten on the next regeneration.
+use std::collections;
 
-#[allow(unused_imports)]
-use alloc::collections::BTreeMap;
-
-#[allow(unused_imports)]
-use core::marker::PhantomData;
-use jacquard_common::{CowStr, BosStr, DefaultStr, FromStaticStr};
-use jacquard_common::deps::smol_str::SmolStr;
-use jacquard_common::types::ident::AtIdentifier;
-use jacquard_common::types::value::Data;
-use jacquard_derive::{IntoStatic, open_union};
-use serde::{Serialize, Deserialize};
-
-#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq, IntoStatic)]
-#[serde(rename_all = "camelCase", bound(deserialize = "S: Deserialize<'de> + BosStr"))]
-pub struct GetNewsPaperSkeleton<S: BosStr = DefaultStr> {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub cursor: Option<S>,
-    pub feed: AtIdentifier<S>,
-    ///Defaults to `50`. Min: 1. Max: 100.
-    #[serde(default = "_default_limit")]
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub limit: Option<i64>,
+fn _default_limit() -> std::option::Option<i64> {
+    Some(50i64)
 }
-
-
-#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq, IntoStatic)]
-#[serde(rename_all = "camelCase", bound(deserialize = "S: Deserialize<'de> + BosStr"))]
-pub struct GetNewsPaperSkeletonOutput<S: BosStr = DefaultStr> {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub cursor: Option<S>,
-    pub feed: Vec<Data<S>>,
-    ///Unique identifier per request that may be passed back alongside interactions.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub req_id: Option<S>,
-    #[serde(flatten, default, skip_serializing_if = "Option::is_none")]
-    pub extra_data: Option<BTreeMap<SmolStr, Data<S>>>,
-}
-
 
 #[derive(
-    Serialize,
-    Deserialize,
-    Debug,
-    Clone,
-    PartialEq,
-    Eq,
-    thiserror::Error,
-    miette::Diagnostic
+    serde::Serialize, serde::Deserialize, Debug, Clone, PartialEq, Eq, jacquard_derive::IntoStatic,
 )]
-
-#[serde(tag = "error", content = "message")]
-pub enum GetNewsPaperSkeletonError {
-    #[serde(rename = "UnknownFeed")]
-    UnknownFeed(Option<SmolStr>),
-    /// Catch-all for unknown error codes.
-    #[serde(untagged)]
-    Other { error: SmolStr, message: Option<SmolStr> },
-}
-
-impl core::fmt::Display for GetNewsPaperSkeletonError {
-    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
-        match self {
-            Self::UnknownFeed(msg) => {
-                write!(f, "UnknownFeed")?;
-                if let Some(msg) = msg {
-                    write!(f, ": {}", msg)?;
-                }
-                Ok(())
-            }
-            Self::Other { error, message } => {
-                write!(f, "{}", error)?;
-                if let Some(msg) = message {
-                    write!(f, ": {}", msg)?;
-                }
-                Ok(())
-            }
-        }
-    }
-}
-
-/// Response type for dad.pds.feed.getNewsPaperSkeleton
-pub struct GetNewsPaperSkeletonResponse;
-impl jacquard_common::xrpc::XrpcResp for GetNewsPaperSkeletonResponse {
-    const NSID: &'static str = "dad.pds.feed.getNewsPaperSkeleton";
-    const ENCODING: &'static str = "application/json";
-    type Output<S: BosStr> = GetNewsPaperSkeletonOutput<S>;
-    type Err = GetNewsPaperSkeletonError;
-}
-
-impl<S: BosStr> jacquard_common::xrpc::XrpcRequest for GetNewsPaperSkeleton<S> {
-    const NSID: &'static str = "dad.pds.feed.getNewsPaperSkeleton";
-    const METHOD: jacquard_common::xrpc::XrpcMethod = jacquard_common::xrpc::XrpcMethod::Query;
-    type Response = GetNewsPaperSkeletonResponse;
-}
-
-/// Endpoint type for dad.pds.feed.getNewsPaperSkeleton
-pub struct GetNewsPaperSkeletonRequest;
-impl jacquard_common::xrpc::XrpcEndpoint for GetNewsPaperSkeletonRequest {
-    const PATH: &'static str = "/xrpc/dad.pds.feed.getNewsPaperSkeleton";
-    const METHOD: jacquard_common::xrpc::XrpcMethod = jacquard_common::xrpc::XrpcMethod::Query;
-    type Request<S: BosStr> = GetNewsPaperSkeleton<S>;
-    type Response = GetNewsPaperSkeletonResponse;
-}
-
-fn _default_limit() -> Option<i64> {
-    Some(50i64)
+#[serde(rename_all = "camelCase")]
+pub struct GetNewsPaperSkeleton<'a> {
+    #[serde(skip_serializing_if = "std::option::Option::is_none")]
+    #[serde(borrow)]
+    pub cursor: std::option::Option<jacquard_common::CowStr<'a>>,
+    #[serde(borrow)]
+    pub feed: jacquard_common::types::ident::AtIdentifier<'a>,
+    ///Defaults to `50`. Min: 1. Max: 100.
+    #[serde(default = "_default_limit")]
+    #[serde(skip_serializing_if = "std::option::Option::is_none")]
+    pub limit: std::option::Option<i64>,
 }
 
 pub mod get_news_paper_skeleton_state {
 
-    pub use crate::builder_types::{Set, Unset, IsSet, IsUnset};
+    pub use crate::lexicon_types::builder_types::{IsSet, IsUnset, Set, Unset};
     #[allow(unused)]
     use ::core::marker::PhantomData;
     mod sealed {
@@ -132,9 +45,9 @@ pub mod get_news_paper_skeleton_state {
         type Feed = Unset;
     }
     ///State transition - sets the `feed` field to Set
-    pub struct SetFeed<St: State = Empty>(PhantomData<fn() -> St>);
-    impl<St: State> sealed::Sealed for SetFeed<St> {}
-    impl<St: State> State for SetFeed<St> {
+    pub struct SetFeed<S: State = Empty>(PhantomData<fn() -> S>);
+    impl<S: State> sealed::Sealed for SetFeed<S> {}
+    impl<S: State> State for SetFeed<S> {
         type Feed = Set<members::feed>;
     }
     /// Marker types for field names
@@ -145,99 +58,167 @@ pub mod get_news_paper_skeleton_state {
     }
 }
 
-/// Builder for constructing an instance of this type.
-pub struct GetNewsPaperSkeletonBuilder<
-    S: BosStr,
-    St: get_news_paper_skeleton_state::State,
-> {
-    _state: PhantomData<fn() -> St>,
-    _fields: (Option<S>, Option<AtIdentifier<S>>, Option<i64>),
-    _type: PhantomData<fn() -> S>,
+/// Builder for constructing an instance of this type
+pub struct GetNewsPaperSkeletonBuilder<'a, S: get_news_paper_skeleton_state::State> {
+    _phantom_state: ::core::marker::PhantomData<fn() -> S>,
+    __unsafe_private_named: (
+        ::core::option::Option<jacquard_common::CowStr<'a>>,
+        ::core::option::Option<jacquard_common::types::ident::AtIdentifier<'a>>,
+        ::core::option::Option<i64>,
+    ),
+    _phantom: ::core::marker::PhantomData<&'a ()>,
 }
 
-impl<S: BosStr> GetNewsPaperSkeleton<S> {
-    /// Create a new builder for this type.
-    pub fn new() -> GetNewsPaperSkeletonBuilder<
-        S,
-        get_news_paper_skeleton_state::Empty,
-    > {
+impl<'a> GetNewsPaperSkeleton<'a> {
+    /// Create a new builder for this type
+    pub fn new() -> GetNewsPaperSkeletonBuilder<'a, get_news_paper_skeleton_state::Empty> {
         GetNewsPaperSkeletonBuilder::new()
     }
 }
 
-impl<S: BosStr> GetNewsPaperSkeletonBuilder<S, get_news_paper_skeleton_state::Empty> {
-    /// Create a new builder with all fields unset.
+impl<'a> GetNewsPaperSkeletonBuilder<'a, get_news_paper_skeleton_state::Empty> {
+    /// Create a new builder with all fields unset
     pub fn new() -> Self {
         GetNewsPaperSkeletonBuilder {
-            _state: PhantomData,
-            _fields: (None, None, None),
-            _type: PhantomData,
+            _phantom_state: ::core::marker::PhantomData,
+            __unsafe_private_named: (None, None, None),
+            _phantom: ::core::marker::PhantomData,
         }
     }
 }
 
-impl<
-    S: BosStr,
-    St: get_news_paper_skeleton_state::State,
-> GetNewsPaperSkeletonBuilder<S, St> {
+impl<'a, S: get_news_paper_skeleton_state::State> GetNewsPaperSkeletonBuilder<'a, S> {
     /// Set the `cursor` field (optional)
-    pub fn cursor(mut self, value: impl Into<Option<S>>) -> Self {
-        self._fields.0 = value.into();
+    pub fn cursor(mut self, value: impl Into<Option<jacquard_common::CowStr<'a>>>) -> Self {
+        self.__unsafe_private_named.0 = value.into();
         self
     }
     /// Set the `cursor` field to an Option value (optional)
-    pub fn maybe_cursor(mut self, value: Option<S>) -> Self {
-        self._fields.0 = value;
+    pub fn maybe_cursor(mut self, value: Option<jacquard_common::CowStr<'a>>) -> Self {
+        self.__unsafe_private_named.0 = value;
         self
     }
 }
 
-impl<S: BosStr, St> GetNewsPaperSkeletonBuilder<S, St>
+impl<'a, S> GetNewsPaperSkeletonBuilder<'a, S>
 where
-    St: get_news_paper_skeleton_state::State,
-    St::Feed: get_news_paper_skeleton_state::IsUnset,
+    S: get_news_paper_skeleton_state::State,
+    S::Feed: get_news_paper_skeleton_state::IsUnset,
 {
     /// Set the `feed` field (required)
     pub fn feed(
         mut self,
-        value: impl Into<AtIdentifier<S>>,
-    ) -> GetNewsPaperSkeletonBuilder<S, get_news_paper_skeleton_state::SetFeed<St>> {
-        self._fields.1 = Option::Some(value.into());
+        value: impl Into<jacquard_common::types::ident::AtIdentifier<'a>>,
+    ) -> GetNewsPaperSkeletonBuilder<'a, get_news_paper_skeleton_state::SetFeed<S>> {
+        self.__unsafe_private_named.1 = ::core::option::Option::Some(value.into());
         GetNewsPaperSkeletonBuilder {
-            _state: PhantomData,
-            _fields: self._fields,
-            _type: PhantomData,
+            _phantom_state: ::core::marker::PhantomData,
+            __unsafe_private_named: self.__unsafe_private_named,
+            _phantom: ::core::marker::PhantomData,
         }
     }
 }
 
-impl<
-    S: BosStr,
-    St: get_news_paper_skeleton_state::State,
-> GetNewsPaperSkeletonBuilder<S, St> {
+impl<'a, S: get_news_paper_skeleton_state::State> GetNewsPaperSkeletonBuilder<'a, S> {
     /// Set the `limit` field (optional)
     pub fn limit(mut self, value: impl Into<Option<i64>>) -> Self {
-        self._fields.2 = value.into();
+        self.__unsafe_private_named.2 = value.into();
         self
     }
     /// Set the `limit` field to an Option value (optional)
     pub fn maybe_limit(mut self, value: Option<i64>) -> Self {
-        self._fields.2 = value;
+        self.__unsafe_private_named.2 = value;
         self
     }
 }
 
-impl<S: BosStr, St> GetNewsPaperSkeletonBuilder<S, St>
+impl<'a, S> GetNewsPaperSkeletonBuilder<'a, S>
 where
-    St: get_news_paper_skeleton_state::State,
-    St::Feed: get_news_paper_skeleton_state::IsSet,
+    S: get_news_paper_skeleton_state::State,
+    S::Feed: get_news_paper_skeleton_state::IsSet,
 {
-    /// Build the final struct.
-    pub fn build(self) -> GetNewsPaperSkeleton<S> {
+    /// Build the final struct
+    pub fn build(self) -> GetNewsPaperSkeleton<'a> {
         GetNewsPaperSkeleton {
-            cursor: self._fields.0,
-            feed: self._fields.1.unwrap(),
-            limit: self._fields.2,
+            cursor: self.__unsafe_private_named.0,
+            feed: self.__unsafe_private_named.1.unwrap(),
+            limit: self.__unsafe_private_named.2,
         }
     }
+}
+
+#[derive(
+    serde::Serialize, serde::Deserialize, Debug, Clone, PartialEq, Eq, jacquard_derive::IntoStatic,
+)]
+#[serde(rename_all = "camelCase")]
+pub struct GetNewsPaperSkeletonOutput<'a> {
+    #[serde(skip_serializing_if = "std::option::Option::is_none")]
+    #[serde(borrow)]
+    pub cursor: std::option::Option<jacquard_common::CowStr<'a>>,
+    #[serde(borrow)]
+    pub feed: Vec<jacquard_common::types::value::Data<'a>>,
+    ///Unique identifier per request that may be passed back alongside interactions.
+    #[serde(skip_serializing_if = "std::option::Option::is_none")]
+    #[serde(borrow)]
+    pub req_id: std::option::Option<jacquard_common::CowStr<'a>>,
+}
+
+#[jacquard_derive::open_union]
+#[derive(
+    serde::Serialize,
+    serde::Deserialize,
+    Debug,
+    Clone,
+    PartialEq,
+    Eq,
+    thiserror::Error,
+    miette::Diagnostic,
+    jacquard_derive::IntoStatic,
+)]
+#[serde(tag = "error", content = "message")]
+#[serde(bound(deserialize = "'de: 'a"))]
+pub enum GetNewsPaperSkeletonError<'a> {
+    #[serde(rename = "UnknownFeed")]
+    UnknownFeed(std::option::Option<jacquard_common::CowStr<'a>>),
+}
+
+impl core::fmt::Display for GetNewsPaperSkeletonError<'_> {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        match self {
+            Self::UnknownFeed(msg) => {
+                write!(f, "UnknownFeed")?;
+                if let Some(msg) = msg {
+                    write!(f, ": {}", msg)?;
+                }
+                Ok(())
+            }
+            Self::Unknown(err) => write!(f, "Unknown error: {:?}", err),
+        }
+    }
+}
+
+/// Response type for
+///dad.pds.feed.getNewsPaperSkeleton
+pub struct GetNewsPaperSkeletonResponse;
+impl jacquard_common::xrpc::XrpcResp for GetNewsPaperSkeletonResponse {
+    const NSID: &'static str = "dad.pds.feed.getNewsPaperSkeleton";
+    const ENCODING: &'static str = "application/json";
+    type Output<'de> = GetNewsPaperSkeletonOutput<'de>;
+    type Err<'de> = GetNewsPaperSkeletonError<'de>;
+}
+
+impl<'a> jacquard_common::xrpc::XrpcRequest for GetNewsPaperSkeleton<'a> {
+    const NSID: &'static str = "dad.pds.feed.getNewsPaperSkeleton";
+    const METHOD: jacquard_common::xrpc::XrpcMethod = jacquard_common::xrpc::XrpcMethod::Query;
+    type Response = GetNewsPaperSkeletonResponse;
+}
+
+/// Endpoint type for
+///dad.pds.feed.getNewsPaperSkeleton
+pub struct GetNewsPaperSkeletonRequest;
+impl jacquard_common::xrpc::XrpcEndpoint for GetNewsPaperSkeletonRequest {
+    const PATH: &'static str = "/xrpc/dad.pds.feed.getNewsPaperSkeleton";
+    const METHOD: jacquard_common::xrpc::XrpcMethod = jacquard_common::xrpc::XrpcMethod::Query;
+    type Request<'de> = GetNewsPaperSkeleton<'de>;
+    type Response = GetNewsPaperSkeletonResponse;
 }

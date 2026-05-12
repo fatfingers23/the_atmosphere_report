@@ -17,6 +17,7 @@ jacquard-common = { version = "0.11.0", features = ["websocket", "streaming", "r
 jacquard-derive = "0.11.0"
 jacquard-identity = { version = "0.11.0", features = ["cache", "dns"] }
 log = "0.4.29"
+miette = "7.6.0"
 postcard = { version = "1", features = ["alloc"] }
 reqwest = { version = "0.12.23", features = ["stream", "json"] }
 rustversion = "1.0"

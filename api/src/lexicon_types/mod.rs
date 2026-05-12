@@ -6,5 +6,4 @@
 extern crate alloc;
 pub mod builder_types;
 
-#[cfg(feature = "dad_pds")]
 pub mod dad_pds;

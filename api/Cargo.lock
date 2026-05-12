@@ -132,6 +132,7 @@ dependencies = [
  "jacquard-derive",
  "jacquard-identity",
  "log",
+ "miette",
  "postcard",
  "reqwest",
  "rustversion",

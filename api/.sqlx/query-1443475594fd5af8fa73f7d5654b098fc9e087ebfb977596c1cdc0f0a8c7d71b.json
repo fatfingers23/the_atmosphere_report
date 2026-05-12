@@ -1,0 +1,32 @@
+{
+  "db_name": "SQLite",
+  "query": "\n        SELECT\n            did        AS \"did!: String\",\n            created_at AS \"created_at!: chrono::DateTime<chrono::Utc>\",\n            rev        AS \"rev!: String\"\n        FROM logged_in_users\n        WHERE did = ?\n        ",
+  "describe": {
+    "columns": [
+      {
+        "name": "did!: String",
+        "ordinal": 0,
+        "type_info": "Text"
+      },
+      {
+        "name": "created_at!: chrono::DateTime<chrono::Utc>",
+        "ordinal": 1,
+        "type_info": "Text"
+      },
+      {
+        "name": "rev!: String",
+        "ordinal": 2,
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "1443475594fd5af8fa73f7d5654b098fc9e087ebfb977596c1cdc0f0a8c7d71b"
+}

@@ -17,6 +17,7 @@ pub struct AppState {
     pub resolver: JacquardResolver,
     pub constellation_host: String,
     pub cache: CacheRef,
+    pub db: sqlx::SqlitePool,
 }
 
 impl ServiceAuth for AppState {

@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO logged_in_users (did, rev) VALUES (?, ?)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "df300318b4748fc23c66b51a37826d932d4c1c4139ffc6ebd43e0f4394256c51"
+}

@@ -62,6 +62,7 @@ async fn run() -> anyhow::Result<()> {
 
     let data_dir = env::var("DATA_DIRECTORY").unwrap_or_else(|_| "./data".to_string());
     let cache = storage::cache::open(Path::new(&format!("{data_dir}/cache")))?;
+    let db = storage::db::open(Path::new(&format!("{data_dir}/db.sqlite"))).await?;
 
     let constellation_host = env::var("CONSTELLATION_HOST")
         .unwrap_or_else(|_| "https://constellation.microcosm.blue".to_string());
@@ -73,6 +74,7 @@ async fn run() -> anyhow::Result<()> {
         resolver,
         constellation_host,
         cache,
+        db,
     };
 
     let token = CancellationToken::new();

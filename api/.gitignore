@@ -1,3 +1,5 @@
 /target
 .env
 .data
+dev.sqlite
+dev.sqlite-*

@@ -30,8 +30,8 @@
 	<div class="flex-none gap-2">
 		{#if auth.did}
 			<a class="btn btn-ghost" href={resolve('/feed')}>Feed</a>
-			<!-- <a class="btn btn-ghost font-mono text-xs" href={resolve('/account')}>{auth.did}</a> -->
-			<a class="btn btn-ghost font-mono text-xs" href={resolve('/account')}>Me</a>
+			<a class="btn btn-ghost font-mono text-xs" href={resolve('/account')}>{auth.did}</a>
+			<!-- <a class="btn btn-ghost font-mono text-xs" href={resolve('/account')}>Me</a> -->
 		{:else}
 			<a class="btn btn-primary" href={resolve('/login')}>Sign in</a>
 		{/if}

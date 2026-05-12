@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "\n        INSERT INTO firehose_cursors (host, seq)\n        VALUES (?, ?)\n        ON CONFLICT(host) DO UPDATE\n            SET seq = excluded.seq,\n                updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "cd85b0f762664ca272c7b6572b0da731c346d96fc17a930d3d824dcdc1683108"
+}

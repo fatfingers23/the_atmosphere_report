@@ -67,6 +67,52 @@ pub async fn insert_logged_in_user(
     Ok(())
 }
 
+pub async fn insert_feed_entry(
+    pool: &SqlitePool,
+    at_uri: &str,
+    did: &str,
+) -> sqlx::Result<()> {
+    sqlx::query!(
+        "INSERT OR IGNORE INTO feed (at_uri, did) VALUES (?, ?)",
+        at_uri,
+        did,
+    )
+    .execute(pool)
+    .await?;
+    Ok(())
+}
+
+pub async fn get_firehose_cursor(pool: &SqlitePool, host: &str) -> sqlx::Result<Option<i64>> {
+    let row = sqlx::query!(
+        r#"SELECT seq AS "seq!: i64" FROM firehose_cursors WHERE host = ?"#,
+        host
+    )
+    .fetch_optional(pool)
+    .await?;
+    Ok(row.map(|r| r.seq))
+}
+
+pub async fn upsert_firehose_cursor(
+    pool: &SqlitePool,
+    host: &str,
+    seq: i64,
+) -> sqlx::Result<()> {
+    sqlx::query!(
+        r#"
+        INSERT INTO firehose_cursors (host, seq)
+        VALUES (?, ?)
+        ON CONFLICT(host) DO UPDATE
+            SET seq = excluded.seq,
+                updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+        "#,
+        host,
+        seq,
+    )
+    .execute(pool)
+    .await?;
+    Ok(())
+}
+
 // #[cfg(test)]
 // mod tests {
 //     use super::*;

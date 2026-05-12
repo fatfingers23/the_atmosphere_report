@@ -16,6 +16,7 @@ use tokio_util::sync::CancellationToken;
 
 use crate::state::AppState;
 
+mod firehose;
 mod lexicon_types;
 mod server;
 mod state;
@@ -83,25 +84,14 @@ async fn run() -> anyhow::Result<()> {
     let token = CancellationToken::new();
     let mut tasks: JoinSet<anyhow::Result<()>> = JoinSet::new();
 
-    // Firehose — optional, gated on CERES_FIREHOSE_HOST
-    // if let Ok(fh_host) = env::var("CERES_FIREHOSE_HOST") {
-    //     let db = db.clone();
-    //     let token = token.clone();
-    //     tasks.spawn(async move {
-    //         sync::firehose::Subscriber::new(fh_host, db)
-    //             .run(token)
-    //             .await
-    //     });
-    // } else {
-    //     info!("firehose: CERES_FIREHOSE_HOST unset; not spawning subscriber");
-    // }
-
-    // Backfill dispatcher
-    // {
-    //     let db = db.clone();
-    //     let token = token.clone();
-    //     tasks.spawn(async move { sync::backfill::dispatcher::run(db, token).await });
-    // }
+    // Firehose — optional, gated on FIREHOSE_HOST
+    if let Ok(fh_host) = env::var("FIREHOSE_HOST") {
+        let db = state.db.clone();
+        let token = token.clone();
+        tasks.spawn(async move { firehose::Subscriber::new(fh_host, db).run(token).await });
+    } else {
+        info!("firehose: FIREHOSE_HOST unset; not spawning subscriber");
+    }
 
     // HTTP server
     {

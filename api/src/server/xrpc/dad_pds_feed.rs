@@ -1,6 +1,5 @@
-use axum::{Json, Router, extract::State, routing::get};
+use axum::{Json, Router, extract::State};
 use jacquard_axum::{ExtractXrpc, IntoRouter, service_auth::ExtractOptionalServiceAuth};
-use log::info;
 
 use crate::{
     lexicon_types::dad_pds::feed::get_news_paper_skeleton::{
@@ -22,10 +21,9 @@ async fn get_news_paper_skeleton(
     ExtractOptionalServiceAuth(auth): ExtractOptionalServiceAuth,
     ExtractXrpc(_req): ExtractXrpc<GetNewsPaperSkeletonRequest>,
 ) -> Result<Json<GetNewsPaperSkeletonOutput<'static>>, XrpcErrorResponse> {
-    info!("HELP!");
     let auth = auth.ok_or_else(XrpcErrorResponse::auth_missing)?;
     let did = auth.did();
-    log::info!("{did:?}");
+    log::info!("This is me {did:?}");
 
     let did_str = did.as_str();
     let existing = db::get_logged_in_user(&state.db, did_str)
@@ -43,5 +41,9 @@ async fn get_news_paper_skeleton(
             })?;
     }
 
-    Err(XrpcErrorResponse::internal_server_error())
+    Ok(Json(GetNewsPaperSkeletonOutput {
+        cursor: None,
+        feed: vec![],
+        req_id: None,
+    }))
 }

@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT OR IGNORE INTO feed (at_uri, did) VALUES (?, ?)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "129e08ff55063ee47abb4096af8028304ce0d12eb47ac53bde23a1dc7fb4cb1e"
+}

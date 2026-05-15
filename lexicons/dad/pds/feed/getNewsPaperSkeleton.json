@@ -34,7 +34,7 @@
               "type": "array",
               "items": {
                 "type": "ref",
-                "ref": "app.bsky.feed.defs#skeletonFeedPost"
+                "ref": "#newsPaperItem"
               }
             },
             "reqId": {
@@ -46,6 +46,18 @@
         }
       },
       "errors": [{ "name": "UnknownFeed" }]
+    },
+    "newsPaperItem": {
+      "type": "object",
+      "required": ["post"],
+      "properties": {
+        "post": { "type": "string", "format": "at-uri" },
+        "additionalUris": {
+          "type": "array",
+          "maxLength": 19,
+          "items": { "type": "string", "format": "at-uri" }
+        }
+      }
     }
   }
 }

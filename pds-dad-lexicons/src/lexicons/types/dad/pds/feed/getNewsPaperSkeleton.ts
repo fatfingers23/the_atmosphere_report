@@ -1,7 +1,6 @@
 import type {} from "@atcute/lexicons";
 import * as v from "@atcute/lexicons/validations";
 import type {} from "@atcute/lexicons/ambient";
-import * as AppBskyFeedDefs from "../../../app/bsky/feed/defs.js";
 
 const _mainSchema = /*#__PURE__*/ v.query("dad.pds.feed.getNewsPaperSkeleton", {
   params: /*#__PURE__*/ v.object({
@@ -27,7 +26,7 @@ const _mainSchema = /*#__PURE__*/ v.query("dad.pds.feed.getNewsPaperSkeleton", {
     schema: /*#__PURE__*/ v.object({
       cursor: /*#__PURE__*/ v.optional(/*#__PURE__*/ v.string()),
       get feed() {
-        return /*#__PURE__*/ v.array(AppBskyFeedDefs.skeletonFeedPostSchema);
+        return /*#__PURE__*/ v.array(newsPaperItemSchema);
       },
       /**
        * Unique identifier per request that may be passed back alongside interactions.
@@ -41,12 +40,34 @@ const _mainSchema = /*#__PURE__*/ v.query("dad.pds.feed.getNewsPaperSkeleton", {
     }),
   },
 });
+const _newsPaperItemSchema = /*#__PURE__*/ v.object({
+  $type: /*#__PURE__*/ v.optional(
+    /*#__PURE__*/ v.literal("dad.pds.feed.getNewsPaperSkeleton#newsPaperItem"),
+  ),
+  /**
+   * @maxLength 19
+   */
+  additionalUris: /*#__PURE__*/ v.optional(
+    /*#__PURE__*/ v.constrain(
+      /*#__PURE__*/ v.array(/*#__PURE__*/ v.resourceUriString()),
+      [/*#__PURE__*/ v.arrayLength(0, 19)],
+    ),
+  ),
+  post: /*#__PURE__*/ v.resourceUriString(),
+});
 
 type main$schematype = typeof _mainSchema;
+type newsPaperItem$schematype = typeof _newsPaperItemSchema;
 
 export interface mainSchema extends main$schematype {}
+export interface newsPaperItemSchema extends newsPaperItem$schematype {}
 
 export const mainSchema = _mainSchema as mainSchema;
+export const newsPaperItemSchema = _newsPaperItemSchema as newsPaperItemSchema;
+
+export interface NewsPaperItem extends v.InferInput<
+  typeof newsPaperItemSchema
+> {}
 
 export interface $params extends v.InferInput<mainSchema["params"]> {}
 export interface $output extends v.InferXRPCBodyInput<mainSchema["output"]> {}

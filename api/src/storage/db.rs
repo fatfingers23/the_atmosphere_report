@@ -110,6 +110,7 @@ pub async fn is_followed_by_any(pool: &SqlitePool, did: &str) -> sqlx::Result<bo
 pub struct FeedRow {
     pub rowid: i64,
     pub at_uri: String,
+    pub did: String,
 }
 
 pub async fn list_feed_for_user(
@@ -122,7 +123,10 @@ pub async fn list_feed_for_user(
     sqlx::query_as!(
         FeedRow,
         r#"
-        SELECT f.rowid AS "rowid!: i64", f.at_uri AS "at_uri!: String"
+        SELECT
+            f.rowid  AS "rowid!: i64",
+            f.at_uri AS "at_uri!: String",
+            f.did    AS "did!: String"
         FROM feed f
         JOIN relationships r ON r.follows = f.did
         WHERE r.user = ? AND f.rowid < ?

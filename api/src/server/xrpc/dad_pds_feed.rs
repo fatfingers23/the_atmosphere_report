@@ -1,6 +1,6 @@
 use crate::{
     lexicon_types::dad_pds::feed::get_news_paper_skeleton::{
-        GetNewsPaperSkeletonOutput, GetNewsPaperSkeletonRequest,
+        GetNewsPaperSkeletonOutput, GetNewsPaperSkeletonRequest, NewsPaperItem,
     },
     server::xrpc::XrpcErrorResponse,
     state::AppState,
@@ -8,10 +8,7 @@ use crate::{
 };
 use axum::{Json, Router, extract::State};
 use jacquard::{prelude::IdentityResolver, types::did::Did};
-use jacquard_api::{
-    app_bsky::{feed::SkeletonFeedPost, graph::follow::Follow},
-    com_atproto::repo::list_records::ListRecords,
-};
+use jacquard_api::{app_bsky::graph::follow::Follow, com_atproto::repo::list_records::ListRecords};
 use jacquard_axum::{ExtractXrpc, IntoRouter, service_auth::ExtractOptionalServiceAuth};
 use jacquard_common::{
     CowStr, IntoStatic,
@@ -20,6 +17,9 @@ use jacquard_common::{
 };
 use jacquard_identity::JacquardResolver;
 use sqlx::SqlitePool;
+
+const TEAL_PLAY_NSID: &str = "fm.teal.alpha.feed.play";
+const MAX_GROUP: usize = 20;
 
 pub fn routes() -> Router<AppState> {
     Router::new().merge(GetNewsPaperSkeletonRequest::into_router::<_, AppState, _>(
@@ -63,8 +63,8 @@ async fn get_news_paper_skeleton(
     }
 
     let cursor = req.cursor.as_deref().and_then(|s| s.parse::<i64>().ok());
-    let limit = req.limit.unwrap_or(50).clamp(1, 100);
-
+    // let limit = req.limit.unwrap_or(50).clamp(1, 1000);
+    let limit = 1000;
     let rows = db::list_feed_for_user(&state.db, did_str, cursor, limit)
         .await
         .map_err(|err| {
@@ -78,15 +78,31 @@ async fn get_news_paper_skeleton(
         None
     };
 
-    let feed = rows
-        .into_iter()
-        .map(|r| SkeletonFeedPost {
-            post: AtUri::new_owned(r.at_uri).expect("feed table contains valid at-uris"),
-            feed_context: None,
-            reason: None,
-            extra_data: Default::default(),
-        })
-        .collect();
+    let mut feed: Vec<NewsPaperItem<'static>> = Vec::with_capacity(rows.len());
+    for row in rows {
+        let uri = AtUri::new_owned(&row.at_uri).expect("feed table contains valid at-uris");
+        let is_teal = uri.collection().map(|c| c.as_str()) == Some(TEAL_PLAY_NSID);
+
+        let extend = is_teal
+            && feed
+                .last()
+                .map(|last| {
+                    last.post.collection().map(|c| c.as_str()) == Some(TEAL_PLAY_NSID)
+                        && last.post.authority().as_str() == row.did
+                        && last.additional_uris.len() + 1 < MAX_GROUP
+                })
+                .unwrap_or(false);
+
+        if extend {
+            feed.last_mut().unwrap().additional_uris.push(uri);
+        } else {
+            feed.push(NewsPaperItem {
+                post: uri,
+                additional_uris: Vec::new(),
+            });
+        }
+    }
+
     let idk = GetNewsPaperSkeletonOutput {
         cursor: next_cursor,
         feed,

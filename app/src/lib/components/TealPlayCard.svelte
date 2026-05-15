@@ -1,5 +1,6 @@
 <script lang="ts">
     import type { Did } from "@atcute/lexicons";
+    import { parseTealPlay } from "$lib/teal";
 
     type Props = {
         uri: string;
@@ -9,33 +10,7 @@
 
     let { uri, repo, record }: Props = $props();
 
-    type PlayShape = {
-        trackName?: string;
-        artists?: Array<{ artistName?: string }>;
-        releaseName?: string;
-        originUrl?: string;
-        playedTime?: string;
-    };
-
-    const r = $derived(record as PlayShape);
-    const trackName = $derived(
-        typeof r?.trackName === "string" ? r.trackName : null,
-    );
-    const artist = $derived(
-        Array.isArray(r?.artists) &&
-            typeof r.artists[0]?.artistName === "string"
-            ? r.artists[0].artistName
-            : null,
-    );
-    const releaseName = $derived(
-        typeof r?.releaseName === "string" ? r.releaseName : null,
-    );
-    const originUrl = $derived(
-        typeof r?.originUrl === "string" ? r.originUrl : null,
-    );
-    const playedTime = $derived(
-        typeof r?.playedTime === "string" ? r.playedTime : null,
-    );
+    const play = $derived(parseTealPlay(record));
 </script>
 
 <div class="card bg-base-100 border border-base-300">
@@ -45,22 +20,22 @@
             <span class="font-mono text-xs opacity-60 truncate">{repo}</span>
         </div>
         <p class="mt-2 text-sm">
-            {#if trackName}<strong>{trackName}</strong>{:else}Played a track{/if}
-            {#if artist}<span class="opacity-80"> by {artist}</span>{/if}
+            {#if play.trackName}<strong>{play.trackName}</strong>{:else}Played a track{/if}
+            {#if play.artist}<span class="opacity-80"> by {play.artist}</span>{/if}
         </p>
-        {#if releaseName}
-            <div class="text-xs italic opacity-70">{releaseName}</div>
+        {#if play.releaseName}
+            <div class="text-xs italic opacity-70">{play.releaseName}</div>
         {/if}
-        {#if originUrl}
+        {#if play.originUrl}
             <a
                 class="link link-primary text-xs break-all"
-                href={originUrl}
+                href={play.originUrl}
                 target="_blank"
-                rel="noopener noreferrer">{originUrl}</a
+                rel="noopener noreferrer">{play.originUrl}</a
             >
         {/if}
-        {#if playedTime}
-            <div class="text-xs opacity-50">{playedTime}</div>
+        {#if play.playedTime}
+            <div class="text-xs opacity-50">{play.playedTime}</div>
         {/if}
         <div class="text-xs opacity-40 font-mono break-all">{uri}</div>
     </div>

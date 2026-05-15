@@ -27,6 +27,12 @@ export type FeedEntry =
       record: unknown;
     }
   | { kind: "teal-play"; key: string; uri: string; repo: Did; record: unknown }
+  | {
+      kind: "teal-play-group";
+      key: string;
+      repo: Did;
+      entries: { uri: string; record: unknown }[];
+    }
   | { kind: "npmx-like"; key: string; uri: string; repo: Did; record: unknown }
   | {
       kind: "unknown";
@@ -79,20 +85,24 @@ export async function loadNewspaperSkeleton(did: Did): Promise<FeedEntry[]> {
     throw new Error(`getNewsPaperSkeleton failed: ${msg}`);
   }
   const hydrated = await Promise.allSettled(
-    response.data.feed.map((item) => hydrateCustom(item.post)),
+    response.data.feed.map((item) =>
+      hydrateItem(item.post, item.additionalUris ?? []),
+    ),
   );
   const out: FeedEntry[] = [];
   for (const r of hydrated) {
     if (r.status === "fulfilled" && r.value) {
       out.push(r.value);
     } else if (r.status === "rejected") {
-      console.warn("hydrateCustom rejected:", r.reason);
+      console.warn("hydrateItem rejected:", r.reason);
     }
   }
   return out;
 }
 
-async function hydrateCustom(uri: string): Promise<FeedEntry | null> {
+async function fetchRecord(
+  uri: string,
+): Promise<{ repo: Did; collection: string; record: unknown } | null> {
   let parsed: { repo: Did; collection: string; rkey: string };
   try {
     const p = parseCanonicalResourceUri(uri as ResourceUri);
@@ -113,18 +123,57 @@ async function hydrateCustom(uri: string): Promise<FeedEntry | null> {
     console.warn("slingshot getRecord failed", uri, res.data);
     return null;
   }
+  return {
+    repo: parsed.repo,
+    collection: parsed.collection,
+    record: res.data.value as unknown,
+  };
+}
 
-  const record = res.data.value as unknown;
-  const base = { key: uri, uri, repo: parsed.repo };
-  switch (parsed.collection) {
+async function hydrateItem(
+  uri: string,
+  additionalUris: string[],
+): Promise<FeedEntry | null> {
+  const head = await fetchRecord(uri);
+  if (!head) return null;
+
+  if (
+    additionalUris.length > 0 &&
+    head.collection === "fm.teal.alpha.feed.play"
+  ) {
+    const tail = await Promise.allSettled(additionalUris.map(fetchRecord));
+    const entries: { uri: string; record: unknown }[] = [
+      { uri, record: head.record },
+    ];
+    additionalUris.forEach((extraUri, i) => {
+      const r = tail[i];
+      if (r.status === "fulfilled" && r.value) {
+        entries.push({ uri: extraUri, record: r.value.record });
+      }
+    });
+    return {
+      kind: "teal-play-group",
+      key: uri,
+      repo: head.repo,
+      entries,
+    };
+  }
+
+  const base = { key: uri, uri, repo: head.repo };
+  switch (head.collection) {
     case "sh.tangled.feed.star":
-      return { ...base, kind: "tangled-star", record };
+      return { ...base, kind: "tangled-star", record: head.record };
     case "fm.teal.alpha.feed.play":
-      return { ...base, kind: "teal-play", record };
+      return { ...base, kind: "teal-play", record: head.record };
     case "dev.npmx.feed.like":
-      return { ...base, kind: "npmx-like", record };
+      return { ...base, kind: "npmx-like", record: head.record };
     default:
-      return { ...base, kind: "unknown", nsid: parsed.collection, record };
+      return {
+        ...base,
+        kind: "unknown",
+        nsid: head.collection,
+        record: head.record,
+      };
   }
 }
 

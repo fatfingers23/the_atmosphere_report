@@ -5,8 +5,6 @@
 // This file was automatically generated from Lexicon schemas.
 // Any manual changes will be overwritten on the next regeneration.
 
-use jacquard_api::app_bsky;
-
 fn _default_limit() -> std::option::Option<i64> {
     Some(50i64)
 }
@@ -158,11 +156,23 @@ pub struct GetNewsPaperSkeletonOutput<'a> {
     #[serde(borrow)]
     pub cursor: std::option::Option<jacquard_common::CowStr<'a>>,
     #[serde(borrow)]
-    pub feed: Vec<app_bsky::feed::SkeletonFeedPost<'a>>,
+    pub feed: Vec<NewsPaperItem<'a>>,
     ///Unique identifier per request that may be passed back alongside interactions.
     #[serde(skip_serializing_if = "std::option::Option::is_none")]
     #[serde(borrow)]
     pub req_id: std::option::Option<jacquard_common::CowStr<'a>>,
+}
+
+#[derive(
+    serde::Serialize, serde::Deserialize, Debug, Clone, PartialEq, Eq, jacquard_derive::IntoStatic,
+)]
+#[serde(rename_all = "camelCase")]
+pub struct NewsPaperItem<'a> {
+    #[serde(borrow)]
+    pub post: jacquard_common::types::aturi::AtUri<'a>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(borrow)]
+    pub additional_uris: Vec<jacquard_common::types::aturi::AtUri<'a>>,
 }
 
 #[jacquard_derive::open_union]

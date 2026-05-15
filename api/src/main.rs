@@ -84,7 +84,6 @@ async fn run() -> anyhow::Result<()> {
     let token = CancellationToken::new();
     let mut tasks: JoinSet<anyhow::Result<()>> = JoinSet::new();
 
-    // Firehose — optional, gated on FIREHOSE_HOST
     if let Ok(fh_host) = env::var("FIREHOSE_HOST") {
         let db = state.db.clone();
         let token = token.clone();

@@ -29,15 +29,12 @@ pub fn routes() -> Router<AppState> {
 
 async fn get_news_paper_skeleton(
     State(state): State<AppState>,
-    // ExtractOptionalServiceAuth(auth): ExtractOptionalServiceAuth,
+    ExtractOptionalServiceAuth(auth): ExtractOptionalServiceAuth,
     ExtractXrpc(req): ExtractXrpc<GetNewsPaperSkeletonRequest>,
 ) -> Result<Json<GetNewsPaperSkeletonOutput<'static>>, XrpcErrorResponse> {
-    // let auth = auth.ok_or_else(XrpcErrorResponse::auth_missing)?;
-    // let did = auth.did();
-    let did = match req.feed {
-        AtIdentifier::Did(did) => did,
-        AtIdentifier::Handle(handle) => todo!(),
-    };
+    let auth = auth.ok_or_else(XrpcErrorResponse::auth_missing)?;
+    let did = auth.did();
+
     log::info!("This is me {did:?}");
 
     let did_str = did.as_str();
@@ -95,10 +92,11 @@ async fn get_news_paper_skeleton(
         feed,
         req_id: None,
     };
-    log::info!("{idk:?}");
     Ok(Json(idk))
 }
 
+// You should really not be walking a repo like this and instead reading the .car export
+// I was nervous and in a rush
 async fn backfill_follows(
     resolver: &JacquardResolver,
     pool: &SqlitePool,

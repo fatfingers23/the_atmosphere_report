@@ -1,4 +1,4 @@
-import { Client, simpleFetchHandler } from "@atcute/client";
+import { Client } from "@atcute/client";
 import type { ActorIdentifier, Did } from "@atcute/lexicons";
 import {
   configureOAuth,
@@ -73,13 +73,10 @@ export async function getAppViewRpc(
 ): Promise<{ rpc: Client; agent: OAuthUserAgent }> {
   const session = await getSession(did, { allowStale: true });
   const agent = new OAuthUserAgent(session);
-  // const rpc = new Client({
-  //   handler: agent,
-  //   proxy:
-  //     `${import.meta.env.VITE_APP_VIEW_DID}#newspaper` as `did:web:${string}#${string}`,
-  // });
   const rpc = new Client({
-    handler: simpleFetchHandler({ service: "https://dev.pds.dad" }),
+    handler: agent,
+    proxy:
+      `${import.meta.env.VITE_APP_VIEW_DID}#newspaper` as `did:web:${string}#${string}`,
   });
   return { rpc, agent };
 }

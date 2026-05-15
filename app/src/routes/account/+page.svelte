@@ -42,10 +42,6 @@
     }
 
     onMount(async () => {
-        if (!auth.did) {
-            await goto(resolve("/login"));
-            return;
-        }
         await check();
     });
 </script>

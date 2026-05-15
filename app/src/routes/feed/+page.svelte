@@ -1,7 +1,5 @@
 <script lang="ts">
     import { onMount } from "svelte";
-    import { goto } from "$app/navigation";
-    import { resolve } from "$app/paths";
     import { auth } from "$lib/auth.svelte";
     import {
         loadBlueskyFeed,
@@ -45,10 +43,6 @@
     }
 
     onMount(async () => {
-        if (!auth.did) {
-            await goto(resolve("/login"));
-            return;
-        }
         await load();
     });
 </script>
@@ -58,12 +52,16 @@
         <div class="card-body">
             <div class="flex items-center justify-between">
                 <h1 class="card-title text-2xl">Feed</h1>
-                <!-- <button class="btn btn-outline btn-sm" onclick={load} disabled={loading}>
-					{#if loading}
-						<span class="loading loading-spinner loading-sm"></span>
-					{/if}
-					Reload
-				</button> -->
+                <button
+                    class="btn btn-outline btn-sm"
+                    onclick={load}
+                    disabled={loading}
+                >
+                    {#if loading}
+                        <span class="loading loading-spinner loading-sm"></span>
+                    {/if}
+                    Reload
+                </button>
             </div>
 
             {#if bskyError}

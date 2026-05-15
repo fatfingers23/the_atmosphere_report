@@ -5,6 +5,7 @@ import { parseCanonicalResourceUri } from "@atcute/lexicons/syntax";
 import { getAppViewRpc } from "./oauth";
 import { getSession, OAuthUserAgent } from "@atcute/oauth-browser-client";
 
+//Hard coded to the amazing for-you feed
 export const BLUESKY_FEED_URI =
   "at://did:plc:3guzzweuqraryl3rdkimjamk/app.bsky.feed.generator/for-you";
 
@@ -37,18 +38,30 @@ export type FeedEntry =
     };
 
 export async function loadBlueskyFeed(did: Did): Promise<FeedEntry[]> {
+  const feedCursor = `"feed:cursor"`;
+  const storedCursor = localStorage.getItem(feedCursor);
+
   const session = await getSession(did, { allowStale: true });
   const agent = new OAuthUserAgent(session);
   const rpc = new Client({
     handler: agent,
   });
   const response = await rpc.get("app.bsky.feed.getFeed", {
-    params: { feed: BLUESKY_FEED_URI as ResourceUri, limit: 25 },
+    params: {
+      feed: BLUESKY_FEED_URI as ResourceUri,
+      limit: 25,
+      cursor: storedCursor ?? undefined,
+    },
   });
   if (!response.ok) {
     const msg = response.data.message ?? response.data.error;
     throw new Error(`getFeed failed: ${msg}`);
   }
+
+  if (response.data.cursor) {
+    localStorage.setItem(feedCursor, response.data.cursor);
+  }
+
   return response.data.feed.map((item) => ({
     kind: "bsky",
     key: item.post.uri,

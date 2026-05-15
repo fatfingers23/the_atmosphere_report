@@ -4,13 +4,12 @@
     import "$lib/oauth";
     import { onMount } from "svelte";
     import { resolve } from "$app/paths";
-    import { auth, loadFromStorage, setActiveDid } from "$lib/auth.svelte";
+    import { auth, setActiveDid } from "$lib/auth.svelte";
     import { resumeSession } from "$lib/oauth";
 
     let { children } = $props();
 
     onMount(async () => {
-        loadFromStorage();
         if (auth.did) {
             try {
                 await resumeSession(auth.did);

@@ -40,7 +40,8 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export async function startLogin(handle: string): Promise<void> {
   const authUrl = await createAuthorizationUrl({
     target: { type: "account", identifier: handle as ActorIdentifier },
-    scope: import.meta.env.VITE_OAUTH_SCOPE,
+    scope:
+      "atproto rpc?lxm=dad.pds.feed.getNewsPaperSkeleton&aud=* rpc:app.bsky.feed.getFeed?aud=did:web:api.bsky.app#bsky_appview rpc:app.bsky.feed.getFeedSkeleton?aud=did:web:api.bsky.app#bsky_appview",
   });
 
   // let the browser persist local storage before navigating away

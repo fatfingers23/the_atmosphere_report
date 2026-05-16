@@ -16,6 +16,7 @@ import {
   WebDidDocumentResolver,
   XrpcHandleResolver,
 } from "@atcute/identity-resolver";
+import { OAUTH_SCOPE } from "./oauth-config";
 
 configureOAuth({
   metadata: {
@@ -40,8 +41,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export async function startLogin(handle: string): Promise<void> {
   const authUrl = await createAuthorizationUrl({
     target: { type: "account", identifier: handle as ActorIdentifier },
-    scope:
-      "atproto rpc?lxm=dad.pds.feed.getNewsPaperSkeleton&aud=* rpc:app.bsky.feed.getFeed?aud=did:web:api.bsky.app#bsky_appview rpc:app.bsky.feed.getFeedSkeleton?aud=did:web:api.bsky.app#bsky_appview",
+    scope: OAUTH_SCOPE,
   });
 
   // let the browser persist local storage before navigating away

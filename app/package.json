@@ -6,16 +6,20 @@
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
+    "start": "node build/index.js",
     "preview": "vite preview",
     "prepare": "svelte-kit sync || echo ''",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "generate-lexicons": "lex-cli generate"
   },
   "devDependencies": {
+    "@atcute/lex-cli": "^3.0.0",
     "@eslint/compat": "^2.0.4",
     "@eslint/js": "^10.0.1",
     "@sveltejs/adapter-auto": "^7.0.1",
+    "@sveltejs/adapter-node": "^5.5.4",
     "@sveltejs/kit": "^2.57.0",
     "@sveltejs/vite-plugin-svelte": "^7.0.0",
     "@tailwindcss/forms": "^0.5.11",
@@ -41,7 +45,6 @@
     "@atcute/lexicons": "^2.0.0",
     "@atcute/microcosm": "^2.0.0",
     "@atcute/oauth-browser-client": "^4.0.0",
-    "@sveltejs/adapter-static": "^3.0.10",
-    "pds-dad-lexicons": "file:../pds-dad-lexicons"
+    "@sveltejs/adapter-static": "^3.0.10"
   }
 }
